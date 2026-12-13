@@ -26,7 +26,9 @@ jobs:
         if: ${{ github.event.inputs.poll_seconds == '' || github.event.inputs.poll_seconds == null }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GA6_QUERY: ${{ secrets.GA6_QUERY }}
         run: |
+          if [ -z "$GA6_QUERY" ]; then echo "GA6_QUERY secret not set; not queuing a successor"; exit 0; fi
           if [ "$(date -u +%s)" -lt "$(date -u -d '2026-12-20T18:30:00Z' +%s)" ]; then
             gh workflow run watch.yml --repo "${{ github.repository }}" || echo "could not queue successor"
           fi

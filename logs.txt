@@ -2602,3 +2602,18 @@
 2026-12-15 09:30:56 no chart open
 2026-12-15 11:01:05 [actions] polling /night-chart-status every 30s for 21000s
 2026-12-15 11:01:05 EVENT [info] started: Watcher started on actions: checking every 30s
+2026-12-15 11:01:08 no chart open
+2026-12-15 11:01:38 no chart open
+2026-12-15 11:02:13 no chart open
+2026-12-15 11:02:43 no chart open
+2026-12-15 11:03:14 no chart open
+2026-12-15 11:03:44 no chart open
+2026-12-15 11:04:15 no chart open
+2026-12-15 11:04:45 no chart open
+2026-12-15 11:05:16 no chart open
+2026-12-15 11:05:47 no chart open
+2026-12-15 11:06:17 no chart open
+2026-12-15 11:06:48 no chart open
+2026-12-15 11:07:19 no chart open
+2026-12-15 11:07:49 no chart open
+2026-12-15 11:08:20 no chart open

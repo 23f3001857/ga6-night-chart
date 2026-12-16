@@ -3444,3 +3444,18 @@
 2026-12-15 22:14:55 EVENT [warn] stopped: Watcher on actions reached the end of its window and stopped
 2026-12-16 04:07:10 [actions] polling /night-chart-status every 30s for 21000s
 2026-12-16 04:07:10 EVENT [info] started: Watcher started on actions: checking every 30s
+2026-12-16 04:07:13 no chart open
+2026-12-16 04:07:43 no chart open
+2026-12-16 04:08:14 no chart open
+2026-12-16 04:08:44 no chart open
+2026-12-16 04:09:14 no chart open
+2026-12-16 04:09:45 no chart open
+2026-12-16 04:10:15 no chart open
+2026-12-16 04:10:46 no chart open
+2026-12-16 04:11:16 no chart open
+2026-12-16 04:11:46 no chart open
+2026-12-16 04:12:17 no chart open
+2026-12-16 04:12:47 no chart open
+2026-12-16 04:13:18 no chart open
+2026-12-16 04:13:48 no chart open
+2026-12-16 04:14:19 no chart open

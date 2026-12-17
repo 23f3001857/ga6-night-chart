@@ -645,7 +645,7 @@ def live_gemini_test():
     imgs = {k: digit_png(v) for k, v in OBS.items()}
     got = m.gemini_read_digits(imgs)
     check("G1 Gemini reads every slashed-zero digit image exactly", got == {k: str(v) for k, v in OBS.items()},
-          (got, open(m.LOGFILE).read()[-300:]))
+          (got, open(m.LOGFILE).read()[-300:] if os.path.exists(m.LOGFILE) else ""))
     S.reset(); S.open_after = 2; S.page = "observatory"; S.slashed = True
     d, work = fresh_repo()
     p = start(work, POLL_SECONDS=240, GEMINI_API_KEY=key)

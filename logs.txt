@@ -5730,3 +5730,5 @@
 2026-12-17 17:35:45 no chart open
 2026-12-17 21:32:03 [actions] polling /night-chart-status every 30s for 21000s
 2026-12-17 21:32:03 EVENT [info] started: Watcher started on actions: checking every 30s
+2026-12-17 21:32:06 chart is OPEN (best so far 0, attempt 1/8)
+2026-12-17 21:32:06 EVENT [success] chart_open: Chart is OPEN — actions watcher is extracting and submitting now

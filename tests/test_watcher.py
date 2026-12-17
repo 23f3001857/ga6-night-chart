@@ -427,7 +427,7 @@ def web_tests():
         r = route.request; seen.append((r.url, r.headers.get("authorization", "")))
         if r.method == "PUT":
             puts.append(json.loads(r.post_data)); return route.fulfill(status=200, json={"content": {}})
-        if r.url.endswith("/repos/Atulpandey1226/ga6-night-chart"):
+        if r.url.endswith("/repos/23f3001857/ga6-night-chart"):
             return route.fulfill(status=200, json={"permissions": {"push": True}})
         if "/contents/control.json" in r.url and "raw" not in r.headers.get("accept", ""):
             return route.fulfill(status=200, json={"sha": "abc123"})

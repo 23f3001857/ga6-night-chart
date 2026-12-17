@@ -7418,3 +7418,5 @@
 2026-12-17 20:14:06 graded: 12/12 exact, best mark 1
 2026-12-17 20:14:06 EVENT [success] graded: Submitted 12 dates: 12/12 exact, best mark 1
 2026-12-17 20:14:08 EVENT [success] done: Full mark recorded (score 1). Watcher stopped.
+2026-12-17 20:14:48 [actions] polling /night-chart-status every 30s for 21000s
+2026-12-17 20:14:48 EVENT [info] started: Watcher started on actions: checking every 30s

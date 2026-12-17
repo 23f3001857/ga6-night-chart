@@ -634,10 +634,38 @@ def live_test():
     check("L3 no decoy secret in the run output", not leaked(everything_published(d) + out))
 
 
+# ------------------------------------------------------------------ live Gemini test (this repo's Actions path)
+def live_gemini_test():
+    """G1/G2: the GitHub Actions runner has no Claude login: tesseract + real Gemini must read slashed zeros."""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        check("G1 live Gemini test needs GEMINI_API_KEY", False); return
+    m = load_module({**env(), "GEMINI_API_KEY": key, "GA6_QUERY": D_QUERY})
+    m.LOGFILE = os.path.join(tempfile.mkdtemp(), "logs.txt")
+    imgs = {k: digit_png(v) for k, v in OBS.items()}
+    got = m.gemini_read_digits(imgs)
+    check("G1 Gemini reads every slashed-zero digit image exactly", got == {k: str(v) for k, v in OBS.items()},
+          (got, open(m.LOGFILE).read()[-300:]))
+    S.reset(); S.open_after = 2; S.page = "observatory"; S.slashed = True
+    d, work = fresh_repo()
+    p = start(work, POLL_SECONDS=240, GEMINI_API_KEY=key)
+    try:
+        out, _ = p.communicate(timeout=300)
+    except subprocess.TimeoutExpired:
+        p.kill(); out = p.communicate()[0]
+    rep = json.load(open(os.path.join(work, "report.json"))) if os.path.exists(os.path.join(work, "report.json")) else {}
+    check("G2 full run, tesseract + Gemini, slashed-zero page: exact values + hex id + graded",
+          rep.get("values") == OBS and rep.get("assignment") == HEX_ASG and S.score == 1,
+          (rep, [l for l in out.splitlines() if "digit" in l or "reading" in l or "bucket" in l or "gemini" in l][-10:]))
+    check("G2 Gemini key never published", key not in everything_published(d) + out)
+
+
 if __name__ == "__main__":
     unit_tests()
     e2e_tests()
     web_tests()
+    if "--live-gemini" in sys.argv:
+        live_gemini_test()
     if "--live" in sys.argv:
         live_test()
     bad = [n for n, ok in results if not ok]

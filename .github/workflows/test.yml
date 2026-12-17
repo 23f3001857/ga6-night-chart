@@ -1,6 +1,11 @@
 name: test-watcher
 on:
   workflow_dispatch:
+    inputs:
+      live_gemini:
+        description: "Also test real Gemini on digit images (uses the GEMINI_API_KEY secret)"
+        required: false
+        default: "no"
 permissions:
   contents: read
 jobs:
@@ -21,4 +26,6 @@ jobs:
         run: |
           git config --global user.name test
           git config --global user.email test@example.com
-          python tests/test_watcher.py
+          if [ "${{ github.event.inputs.live_gemini }}" = "yes" ]; then python tests/test_watcher.py --live-gemini; else python tests/test_watcher.py; fi
+        env:
+          GEMINI_API_KEY: ${{ github.event.inputs.live_gemini == 'yes' && secrets.GEMINI_API_KEY || '' }}

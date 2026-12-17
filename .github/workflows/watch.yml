@@ -33,6 +33,8 @@ jobs:
             gh workflow run watch.yml --repo "${{ github.repository }}" || echo "could not queue successor"
           fi
       - uses: actions/checkout@v4
+        with:
+          ref: main   # latest code and logs; the default is the commit from when this run was QUEUED, hours ago
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +51,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '21000' }}
           CHECK_SECONDS: "30"
+          MAX_ATTEMPTS: "150"      # the 17 Dec window lasted 3 h; 8 attempts ran out after 11 min
           SKIP_INSTALL: "1"        # already installed in the previous step
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python dump_chart.py

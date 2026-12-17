@@ -289,6 +289,17 @@ def unit_tests():
     check("U6 page-code key/value pairs", sv == {"D01": 43863, "D02": 68561, "D03": 74020}, sv)
     sv = m.script_values('labels: ["D01","D02","D03"], datasets: [{data: [43863, 68561, 74020]}]')
     check("U6 page-code parallel arrays", sv == {"D01": 43863, "D02": 68561, "D03": 74020}, sv)
+    full = {"D01": 43863, "D02": 68561, "D03": 74020}
+    rnd = lambda d: {k: int(round(v)) for k, v in d.items()}
+    check("U7 '$43.863K' tooltips become whole dollars",
+          rnd(m.tooltip_values(["D01 Revenue: $43.863K", "D02 Revenue: 68.561 thousand", "D03: $74,020"])) == full)
+    check("U7 data in thousands aligned to rounded tooltips",
+          rnd(m.align_units({"D01": 43.863, "D02": 68.561, "D03": 74.02}, {"D01": 43900, "D02": 68600, "D03": 74000})) == full)
+    check("U7 data in cents aligned to tooltips",
+          rnd(m.align_units({k: v * 100 for k, v in full.items()}, full)) == full)
+    check("U7 matching units left alone", m.align_units(full, full) == full)
+    check("U7 'in thousands' label scales small numbers only", m.label_scale({"D01": 43.8}, "Revenue (in thousands)") == 1000
+          and m.label_scale(full, "Revenue (in thousands)") == 1 and m.label_scale(full, "Revenue") == 1)
     sv = m.script_values('[{date: "D01", revenue: 43863}, {date: "D02", revenue: 68561}]')
     check("U6 page-code object list", sv == {"D01": 43863, "D02": 68561}, sv)
 

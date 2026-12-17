@@ -388,8 +388,9 @@ def num(v):
         return v
     if isinstance(v, str):
         s = re.sub(r"[\s,$₹€£]", "", v)
-        if re.fullmatch(r"-?\d+(\.\d+)?", s):
-            return float(s)
+        m = re.fullmatch(r"(-?\d+(?:\.\d+)?)(k|m|thousand|million)?", s, re.I)
+        if m:
+            return float(m.group(1)) * {"k": 1e3, "t": 1e3, "m": 1e6}.get((m.group(2) or "").lower()[:1], 1)
     return None
 
 
@@ -449,7 +450,8 @@ def direct_values(objs):
     return best
 
 
-TEXT_PAIR = re.compile(r"\b(D\d{1,3})\b[^0-9A-Za-z\-]{0,25}?([$₹€£]?\s*-?\d[\d,]*(?:\.\d+)?)")
+UNIT = r"(?:\s?(?:[kKmM]|thousand|million)\b)?"  # "$43.863K", "43.863 thousand"
+TEXT_PAIR = re.compile(r"\b(D\d{1,3})\b[^0-9A-Za-z\-]{0,25}?([$₹€£]?\s*-?\d[\d,]*(?:\.\d+)?" + UNIT + ")")
 
 
 def text_values(strings):
@@ -463,7 +465,7 @@ def text_values(strings):
 
 
 # tooltip text such as "D01 Revenue: $43,863" (letters allowed between code and number, digits not)
-TIP_PAIR = re.compile(r"\b(D\d{1,3})\b[^\d]{0,40}?(?<![A-Za-z0-9])([$₹€£]?\s*-?\d[\d,]*(?:\.\d+)?)")
+TIP_PAIR = re.compile(r"\b(D\d{1,3})\b[^\d]{0,40}?(?<![A-Za-z0-9])([$₹€£]?\s*-?\d[\d,]*(?:\.\d+)?" + UNIT + ")")
 
 
 def tooltip_values(tips):
@@ -748,6 +750,31 @@ def save_dump(code, body, dump, shots):
         log("dump save failed:", type(e).__name__)
 
 
+def align_units(values, shown):
+    """Page data may be in thousands or cents: scale it by the power of ten that makes it match the tooltips."""
+    ratios = [shown[c] / values[c] for c in values if shown.get(c) and values[c]]
+    if len(ratios) < 3:
+        return values
+    for scale in (1000, 1e6, 100, 0.01, 0.001):
+        if all(abs(r / scale - 1) < 0.06 for r in ratios):
+            log(f"page data is in other units; scaling by {scale:g}")
+            return {c: v * scale for c, v in values.items()}
+    return values
+
+
+def label_scale(values, visible):
+    """Whole-dollar factor from a visible unit label, only when the numbers are small enough to need it."""
+    top = max(map(abs, values.values()), default=0)
+    if top < 5000 and re.search(r"\bin thousands\b|\bthousands of\b|[$₹€£]\s?K\b|\(\s?K\s?\)|\bUSD\s?K\b|[$'’]000s?\b",
+                                visible, re.I):
+        return 1000
+    if top < 1000 and re.search(r"\bin millions\b|\bmillions of\b|[$₹€£]\s?M\b|\(\s?M\s?\)", visible, re.I):
+        return 1e6
+    if re.search(r"\bin cents\b|\(\s?(?:cents|¢)\s?\)", visible, re.I):
+        return 0.01
+    return 1
+
+
 def extract():
     # 1) questionData may itself be JSON
     code, ct, body = http("GET", "/questionData?" + QUERY)
@@ -767,14 +794,23 @@ def extract():
         scripts += "\n" + body.decode("utf8", "ignore")
     # every source, most trustworthy first; take the one that covers the most date codes
     # rendered tooltips rank above page code: code can hold encoded/decoy numbers, the screen cannot
-    candidates = [("data", direct_values(objs)), ("tooltip", tooltip_values(dump["tooltips"])),
-                  ("script", script_values(scripts)),
+    tips = tooltip_values(dump["tooltips"])
+    rounded = any(re.search(r"\d\s?[kKmM]\b", t) for t in dump["tooltips"])  # "$43.9K" loses dollars; raw data does not
+    data, script = align_units(direct_values(objs), tips), align_units(script_values(scripts), tips)
+    shown = ("tooltip", tips)
+    candidates = ([] if rounded else [shown]) + [("data", data), ("script", script)] + ([shown] if rounded else [])
+    candidates += [
                   ("text", text_values(collect_strings(objs, [text] + list(page.get("canvas_text") or []))))]
     nodes = page.get("nodes", [])
     log(f"page shape: canvas={sum(str(o.get('tag')).lower() == 'canvas' for o in nodes)} nodes={len(nodes)} "
         f"libs={list(page.get('libs', {}))} responses={len(dump['responses'])} tooltips={len(dump['tooltips'])} "
         f"sample={[t[:60] for t in dump['tooltips'][:3]]}")
     src, values = max(candidates, key=lambda c: len(c[1]))  # max keeps the first of equals
+    visible = " ".join([page.get("text", "")] + list(page.get("canvas_text") or []) + dump["tooltips"])
+    scale = label_scale(values, visible)
+    if scale != 1:
+        log(f"unit label on the chart; scaling by {scale:g}")
+        values = {c: v * scale for c, v in values.items()}
     log("direct extraction: " + ", ".join(f"{n}={len(v)}" for n, v in candidates) + f" -> {src}")
     assignment = find_assignment(objs, page.get("text", ""),
                                  " ".join(dump["tooltips"]) + " " + " ".join(page.get("canvas_text") or []) + " " + scripts)

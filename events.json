@@ -1,13 +1,5 @@
 [
  {
-  "id": "1797737306626-actions",
-  "t": "2026-12-20T03:28:26Z",
-  "host": "actions",
-  "level": "success",
-  "kind": "done",
-  "text": "Full mark recorded (score 1). Watcher stopped."
- },
- {
   "id": "1797737343777-actions",
   "t": "2026-12-20T03:29:03Z",
   "host": "actions",
@@ -478,5 +470,13 @@
   "level": "info",
   "kind": "started",
   "text": "Watcher started on actions: checking every 30s"
+ },
+ {
+  "id": "1797738838673-actions",
+  "t": "2026-12-20T03:53:58Z",
+  "host": "actions",
+  "level": "success",
+  "kind": "done",
+  "text": "Full mark recorded (score 1). Watcher stopped."
  }
 ]

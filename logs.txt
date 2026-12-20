@@ -24110,3 +24110,5 @@
 2026-12-20 11:13:56 EVENT [success] done: Full mark recorded (score 1). Watcher stopped.
 2026-12-20 11:14:44 [actions] polling /night-chart-status every 30s for 21000s
 2026-12-20 11:14:44 EVENT [info] started: Watcher started on actions: checking every 30s
+2026-12-20 11:14:46 full mark already recorded - nothing to do
+2026-12-20 11:14:46 EVENT [success] done: Full mark recorded (score 1). Watcher stopped.
